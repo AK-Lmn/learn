@@ -70,6 +70,6 @@ const env = {
 
 Bun.serve({
   port: PORT,
-  fetch: (request) => handle(request, env, { fetchImpl, cache }).catch((err) => { console.error(err); return reply(500, { error: String(err.message) }); }),
+  fetch: (request) => handle(request, env, { fetchImpl, cache }).catch((err) => { console.error(String(err?.message ?? err).replace(/[\r\n]+/g, ' ')); return reply(500, { error: String(err.message) }); }),
 });
 console.log(`learn: http://localhost:${PORT}  (pretend Fleet${env.INFERENCE_KEY ? ' and pretend model' : ', model off'}${env.DEV_LOGIN ? `, signed in as ${env.DEV_LOGIN}` : ', signed out'})`);
