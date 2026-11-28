@@ -327,7 +327,8 @@ describe('Practice on a Fleet computer', () => {
     const { body } = await post('/api/check', { computer: 'pod-1', lab: LAB, step: STEP }, { cookie: await signedIn(), fetchImpl: f.fetchImpl });
     expect(body.ok).toBe(false);
     expect(body.output).toBe('no such file');
-    expect(body.expect).toBe(labById(LAB).steps[0].expect);
+    const { expect: wanted } = body;
+    expect(wanted).toBe(labById(LAB).steps[0].expect);
   });
   test('an unknown lab or step is 404 and nothing runs', async () => {
     const f = fleet();

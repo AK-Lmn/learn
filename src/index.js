@@ -64,7 +64,7 @@ async function ask(request, env, { fetchImpl, cache }) {
   try {
     reply = await askModel(env, answerMessages(question, passages), fetchImpl);
   } catch (err) {
-    console.error('[ask] model call failed:', err.message);
+    console.error('[ask] model call failed:', String(err.message).replace(/[\r\n]+/g, ' '));
     return json(200, { ...read, why: 'down' });
   }
   const done = finishAnswer(reply, passages);
