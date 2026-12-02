@@ -204,11 +204,16 @@ export async function handle(request, env, { fetchImpl = fetch, cache = globalTh
 
     const [, first = 'learn', second, extra] = path.split('/');
     const mode = path === '/' ? 'learn' : first;
+    const lab = second === undefined ? null : labById(second);
+    if (!MODES.includes(mode) || extra !== undefined || (second !== undefined && (mode !== 'practice' || !lab))) {
+      return html(request.method === 'HEAD' ? null : `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Page not found | Flisk Learn</title>
+<style>body{font:1rem/1.5 system-ui,sans-serif;margin:3rem auto;max-width:36rem;padding:0 1rem;color-scheme:light dark}</style>
+</head><body><main><h1>Page not found</h1><p><a href="/">Back to Flisk Learn</a></p></main></body></html>`, 404);
+    }
     const session = env.DEV_LOGIN ? { login: env.DEV_LOGIN } : await readSession(env, request);
     const seen = { login: session?.login || '', model: modelOn(env), computers: Boolean(env.FLEET_SERVICE_SECRET), signIn: Boolean(env.SESSION_SECRET && (env.LOGIN_PUBLIC_KEY || env.GITHUB_CLIENT_ID)) };
-    if (!MODES.includes(mode) || extra !== undefined || (second !== undefined && mode !== 'practice')) return html(page({ ...seen, mode: 'learn', notice: 'That page does not exist.' }), 404);
-    const lab = second === undefined ? null : labById(second);
-    if (second !== undefined && !lab) return html(page({ ...seen, mode: 'practice', notice: 'That lab does not exist.' }), 404);
     const canonical = `${new URL(env.PUBLIC_ORIGIN || 'https://learn.flisk.si').origin}${mode === 'learn' ? '/' : path}`;
     return html(page({ ...seen, mode, lab, canonical }));
   }

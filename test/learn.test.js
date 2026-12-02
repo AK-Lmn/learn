@@ -136,7 +136,16 @@ describe('pages', () => {
     expect(await (await get('/exam')).text()).toContain('not open yet');
   });
   test('unknown pages and labs are 404', async () => {
-    for (const path of ['/nope', '/practice/no-such-lab', '/learn/extra', `/practice/${LAB}/more`, '/practice/__proto__']) expect((await get(path)).status).toBe(404);
+    for (const path of ['/nope', '/practice/no-such-lab', '/learn/extra', `/practice/${LAB}/more`, '/practice/__proto__']) {
+      const response = await get(path);
+      expect(response.status).toBe(404);
+      expect(response.headers.get('content-type')).toContain('text/html');
+      const body = await response.text();
+      expect(new TextEncoder().encode(body).byteLength).toBeLessThan(4096);
+      expect(body).toContain('href="/"');
+      expect(body).toContain('name="robots" content="noindex"');
+      expect(body).not.toContain('data:image/');
+    }
   });
   test('a visitor is asked to sign in on a lab; a signed-in learner gets the open button', async () => {
     expect(await (await get(`/practice/${LAB}`)).text()).toContain('href="/auth/login">Start free with GitHub</a>');
