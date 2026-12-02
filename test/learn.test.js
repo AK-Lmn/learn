@@ -101,6 +101,19 @@ describe('labs', () => {
 });
 
 describe('pages', () => {
+  test('only the cookie-free signed-out home can be cached', async () => {
+    const guest = await get('/');
+    expect(guest.headers.get('cache-control')).toBe('public, max-age=300');
+    expect(guest.headers.get('vary')).toBe('Cookie');
+    for (const cookie of [await signedIn(), 'unknown=1']) {
+      const response = await get('/', baseEnv, { cookie });
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(response.headers.get('vary')).toBe('Cookie');
+    }
+    expect((await get('/', { ...baseEnv, DEV_LOGIN: 'ada' })).headers.get('cache-control')).toBe('no-store');
+    expect((await get('/practice')).headers.get('cache-control')).toBe('no-store');
+  });
+
   test('every mode loads Flisk Analytics in the head', async () => {
     for (const path of ['/', '/learn', '/practice', '/exam']) {
       const html = await (await get(path)).text();

@@ -210,7 +210,14 @@ export async function handle(request, env, { fetchImpl = fetch, cache = globalTh
     const lab = second === undefined ? null : labById(second);
     if (second !== undefined && !lab) return html(page({ ...seen, mode: 'practice', notice: 'That lab does not exist.' }), 404);
     const canonical = `${new URL(env.PUBLIC_ORIGIN || 'https://learn.flisk.si').origin}${mode === 'learn' ? '/' : path}`;
-    return html(page({ ...seen, mode, lab, canonical }));
+    const response = html(page({ ...seen, mode, lab, canonical }));
+    if (path === '/') {
+      response.headers.append('vary', 'Cookie');
+      if (!session && !request.headers.has('cookie')) {
+        response.headers.set('cache-control', 'public, max-age=300');
+      }
+    }
+    return response;
   }
 
   if (request.method !== 'POST') return json(405, { error: 'GET or POST' });
